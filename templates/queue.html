@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Service Queue</title>
+</head>
+<body>
+    <h1>Current Queue</h1>
+
+    {% if queue %}
+        <ol>
+            {% for person in queue %}
+                <li>{{ person.name }} - {{ person.service }}</li>
+            {% endfor %}
+        </ol>
+    {% else %}
+        <p>No one in the queue yet.</p>
+    {% endif %}
+
+</body>
+</html>
