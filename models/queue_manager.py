@@ -1,18 +1,31 @@
-from models.customer import Customer
+from db.database import get_db_connection
+from datetime import datetime
 
 class QueueManager:
-    def __init__(self):
-        self.customers = []
-        self.counter = 1
 
     def add_customer(self, name, age, service, health_issues=False):
-        customer = Customer(name, age, service, health_issues)
-        ticket_number = self.counter
-        self.counter += 1
-        self.customers.append((ticket_number, customer))
-        return ticket_number, customer
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        checkin_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        cursor.execute('''
+            INSERT INTO customers (name, age, service, health_issues, checkin_time)
+            VALUES (?, ?, ?, ?, ?)
+        ''', (name, age, service, health_issues, checkin_time))
+
+        ticket_number = cursor.lastrowid
+        conn.commit()
+        cursor.close()
 
     def get_queues(self):
-        return [
-            {"ticket": t, **cust.to_dict()} for t, cust in self.customers
-        ]
+        conn = get_db_connection()
+        cursor = conn.cursor
+        cursor.execute('''
+                       SELECT id AS ticket, name, age, service, health_issues, checkin_time
+                       FROM customers
+                       ORDER BY checkin_time ASC
+                   ''')
+        
+        rows = cursor.fetchall()
+        cursor.close()
+        conn.close()

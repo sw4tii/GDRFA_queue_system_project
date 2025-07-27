@@ -1,9 +1,9 @@
 from datetime import datetime
 
 
-
 class Customer:
-    def __init__(self, name, age, service, health_issues=False):
+    def __init__(self, name, age, service, health_issues=False, checkin_time=None, ticket=None):
+        self.ticket = ticket
         self.name = name
         self.age = age
         self.service = service
@@ -12,6 +12,7 @@ class Customer:
 
     def to_dict(self):
         return {
+            "ticket": self.ticket,
             "name": self.name,
             "age": self.age,
             "service": self.service,

@@ -1,5 +1,8 @@
 from flask import Flask, request, jsonify
 from models.queue_manager import QueueManager
+from db.database import init_db
+
+init_db()
 
 app = Flask(__name__)
 queue_manager = QueueManager()
