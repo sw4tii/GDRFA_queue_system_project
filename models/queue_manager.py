@@ -16,10 +16,13 @@ class QueueManager:
         ticket_number = cursor.lastrowid
         conn.commit()
         cursor.close()
+        conn.close()
+
+        return ticket_number
 
     def get_queues(self):
         conn = get_db_connection()
-        cursor = conn.cursor
+        cursor = conn.cursor()
         cursor.execute('''
                        SELECT id AS ticket, name, age, service, health_issues, checkin_time
                        FROM customers
@@ -29,3 +32,4 @@ class QueueManager:
         rows = cursor.fetchall()
         cursor.close()
         conn.close()
+        return [dict(row) for row in rows]

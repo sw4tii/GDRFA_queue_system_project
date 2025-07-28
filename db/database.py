@@ -3,7 +3,7 @@ import sqlite3
 
 def get_db_connection():
     conn = sqlite3.connect('queue.db')
-    conn.row_factory - sqlite3.Row
+    conn.row_factory = sqlite3.Row
     return conn
 
 
@@ -16,10 +16,11 @@ def init_db():
                    name TEXT NOT NULL,
                    age INTEGER NOT NULL,
                    service TEXT NOT NULL,
-                   health_issues BOOLEAN DEFAULT 0
+                   health_issues BOOLEAN NOT NULL,
                    checkin_time TEXT NOT NULL
-                   )
-             ''')
+        )
+    ''')
     
-    conn.commit
+    conn.commit()
+    cursor.close()
     conn.close()

@@ -7,22 +7,23 @@ init_db()
 app = Flask(__name__)
 queue_manager = QueueManager()
 
-@app.route('/api/add_customer', methods=['POST'])
+@app.route('/api/checkin', methods=['POST'])
 def add_customer():
-    data = request.get_json()
-    name = data.get('name')
-    age = data.get('age')
-    service = data.get('service')
-    health_issues = data.get('health_issues', False)
+    data = request.json
+    name = data.get("name")
+    age = data.get("age")
+    service = data.get("service")
+    health_issues = data.get("health_issues", False)
 
-    if not name or age is None or not service:
-        return jsonify({'error': 'Name, age, and service are required'}), 400
+    if not all([name, age, service]):
+        return jsonify({"error": "Missing required fields"}), 400
 
+    ticket_number = queue_manager.add_customer(name, age, service, health_issues)
     
-    ticket, customer = queue_manager.add_customer(name, age, service, health_issues)
-    return jsonify({'message': 'Customer added to queue', 
-                    'ticket': ticket, 
-                    'customer': customer.to_dict()}), 201
+    return jsonify({
+        "message": "Customer added successfully",
+        "ticket_number": ticket_number
+    }), 201
 
 @app.route('/api/queue', methods=['GET'])
 def get_queue():
