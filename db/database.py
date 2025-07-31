@@ -17,7 +17,8 @@ def init_db():
                    age INTEGER NOT NULL,
                    service TEXT NOT NULL,
                    health_issues BOOLEAN NOT NULL,
-                   checkin_time TEXT NOT NULL
+                   checkin_time TEXT NOT NULL,
+                   center TEXT NOT NULL
         )
     ''')
     
