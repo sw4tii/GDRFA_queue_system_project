@@ -29,5 +29,11 @@ def add_customer():
 def get_queue():
     return jsonify({"queue": queue_manager.get_queues()})
 
+@app.route('/api/serve/<int:ticket>', methods=['PATCH'])
+def serve_customer(ticket):
+    queue_manager.mark_customer_served(ticket)
+    return jsonify({"message": f"Customer with ticket {ticket} has been served."}), 200
+
+
 if __name__ == '__main__':
     app.run(debug=True)

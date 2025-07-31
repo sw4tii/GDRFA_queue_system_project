@@ -33,3 +33,12 @@ class QueueManager:
         cursor.close()
         conn.close()
         return [dict(row) for row in rows]
+    
+    def mark_customer_served(self, ticket):
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute('DELETE FROM customers WHERE id = ?', (ticket,))
+        conn.commit()
+        cursor.close()
+        conn.close()
+
