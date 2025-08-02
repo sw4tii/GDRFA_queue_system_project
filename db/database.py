@@ -7,7 +7,7 @@ def get_db_connection():
     return conn
 
 
-def init_db():
+def init_db(db_path):
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute('''
@@ -18,6 +18,7 @@ def init_db():
                    service TEXT NOT NULL,
                    health_issues BOOLEAN NOT NULL,
                    checkin_time TEXT NOT NULL,
+                   ticket_number INTEGER NOT NULL,
                    center TEXT NOT NULL
         )
     ''')
