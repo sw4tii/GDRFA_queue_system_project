@@ -1,22 +1,30 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Check-In</title>
-</head>
-<body>
-    <h1>Customer Check-In</h1>
-    <form method="POST">
-        <label for="name">Name:</label>
-        <input type="text" name="name" required><br><br>
-
-        <label for="service">Service:</label>
+{% extends 'base.html' %}
+{% block title %}Check-In{% endblock %}
+{% block content %}
+<h2>Customer Check-In</h2>
+<form id="checkin-form">
+    <label>Name: <input type="text" name="name" required></label><br>
+    <label>Age: <input type="number" name="age" required></label><br>
+    <label>Service:
         <select name="service">
             <option value="License Renewal">License Renewal</option>
             <option value="ID Card">ID Card</option>
             <option value="Visa Services">Visa Services</option>
-        </select><br><br>
-
-        <button type="submit">Check In</button>
-    </form>
-</body>
-</html>
+        </select>
+    </label><br>
+    <label>
+        Any health issues?
+        <input type="checkbox" name="health_issues">
+    </label><br>
+    <label>
+        Center:
+        <select name="center">
+            <option value="center1">Center 1</option>
+            <option value="center2">Center 2</option>
+            <option value="center3">Center 3</option>
+        </select>
+    </label><br><br>
+    <button type="submit">Check In</button>
+</form>
+<div id="ticket-info"></div>
+{% endblock %}

@@ -1,20 +1,15 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Service Queue</title>
-</head>
-<body>
-    <h1>Current Queue</h1>
-
-    {% if queue %}
-        <ol>
-            {% for person in queue %}
-                <li>{{ person.name }} - {{ person.service }}</li>
-            {% endfor %}
-        </ol>
-    {% else %}
-        <p>No one in the queue yet.</p>
-    {% endif %}
-
-</body>
-</html>
+{% extends 'base.html' %}
+{% block title %}Queue{% endblock %}
+{% block content %}
+<h2>Current Queue</h2>
+<label>Select Center:
+    <select id="center-selector">
+        <option value="center1">Center 1</option>
+        <option value="center2">Center 2</option>
+        <option value="center3">Center 3</option>
+    </select>
+</label>
+<ul id="queue-list">
+    <!-- Queue items will be loaded here -->
+</ul>
+{% endblock %}

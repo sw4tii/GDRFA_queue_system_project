@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Queue System{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>Smart Queue System</h1>
+        <nav>
+            <a href="/">🏠 Home</a>
+            <a href="/checkin">📝 Check-In</a>
+            <a href="/queue">📋 View Queue</a>
+        </nav>
+        <button onclick="toggleLanguage()">🌐 Toggle Language</button>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
