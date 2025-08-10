@@ -6,6 +6,7 @@ from db.database import init_db
 from routes.checkin import create_checkin_bp
 from routes.queue import create_queue_bp
 from routes.serve import create_serve_bp
+from routes.dashboard import create_dashboard_bp
 from routes.frontend_routes import frontend_bp  # Frontend pages
 
 # Initialize the Flask application
@@ -21,6 +22,7 @@ queue_manager = QueueManager("queue.db")
 app.register_blueprint(create_checkin_bp(queue_manager), url_prefix="/api")
 app.register_blueprint(create_queue_bp(queue_manager), url_prefix="/api")
 app.register_blueprint(create_serve_bp(queue_manager), url_prefix="/api")
+app.register_blueprint(create_dashboard_bp(queue_manager))
 
 # Register frontend blueprint (no prefix needed)
 app.register_blueprint(frontend_bp)
