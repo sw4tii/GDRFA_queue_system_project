@@ -3,7 +3,7 @@ from flask import Blueprint, request, jsonify
 def create_checkin_bp(queue_manager):
     checkin_bp = Blueprint('checkin_bp', __name__)
 
-    @checkin_bp.route('/api/<center>/checkin', methods=['POST'])
+    @checkin_bp.route('/<center>/checkin', methods=['POST'])
     def checkin(center):
         # Validate center
         if not queue_manager.is_valid_center(center):

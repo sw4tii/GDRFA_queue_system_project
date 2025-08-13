@@ -26,10 +26,19 @@ class QueueManager:
             max_ticket = cursor.fetchone()[0]
             ticket_number = (max_ticket or 0) + 1
 
+            # Assign counter immediately if priority
+            assigned_counter = None
+            if health_issues or age >= 65:
+                assigned_counter = "Counter 1"  # Placeholder — could be assigned dynamically later
+
             cursor.execute('''
-                INSERT INTO customers (name, age, service, health_issues, checkin_time, ticket_number, center)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            ''', (name, age, service, health_issues, checkin_time, ticket_number, center))
+                INSERT INTO customers (
+                    name, age, service, health_issues, checkin_time,
+                    ticket_number, center, assigned_counter, status
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ''', (name, age, service, health_issues, checkin_time,
+                  ticket_number, center, assigned_counter, 'waiting'))
 
             conn.commit()
             cursor.close()
@@ -37,12 +46,11 @@ class QueueManager:
 
         return ticket_number
 
-
     def get_queues(self, center):
         conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('''
-            SELECT ticket_number AS ticket, name, age, service, health_issues, checkin_time
+            SELECT id, ticket_number AS ticket, name, age, service, health_issues, checkin_time
             FROM customers
             WHERE center = ?
             ORDER BY checkin_time ASC
@@ -53,13 +61,48 @@ class QueueManager:
         conn.close()
         return [dict(row) for row in rows]
     
-    def mark_customer_served(self, ticket, center):
+    def mark_customer_as_served(self, ticket, center):
         conn = get_db_connection()
         cursor = conn.cursor()
-        cursor.execute(
-            'DELETE FROM customers WHERE ticket_number = ? AND center = ?',
-            (ticket, center)
-        )
+
+        # Update status only if the customer is in progress
+        cursor.execute('''
+            UPDATE customers
+            SET status = 'served'
+            WHERE ticket_number = ? AND center = ? AND status = 'in_progress'
+        ''', (ticket, center))
+
         conn.commit()
         cursor.close()
         conn.close()
+
+    def call_next_customer(self, counter_name, center):
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        # Find first unassigned waiting customer
+        cursor.execute('''
+            SELECT id, ticket_number, name
+            FROM customers
+            WHERE center = ? AND assigned_counter IS NULL AND status = 'waiting'
+            ORDER BY checkin_time ASC
+            LIMIT 1
+        ''', (center,))
+        customer = cursor.fetchone()
+
+        if not customer:
+            conn.close()
+            return None
+        
+        # Assign the counter
+        cursor.execute('''
+            UPDATE customers
+            SET assigned_counter = ?, status = 'in_progress'
+            WHERE id = ?
+        ''', (counter_name, customer['id']))
+        
+        conn.commit()
+        cursor.close()
+        conn.close()
+
+        return dict(customer)
