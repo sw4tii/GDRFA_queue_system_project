@@ -3,8 +3,22 @@ from datetime import datetime
 import threading
 
 class QueueManager:
+    """
+    Class: QueueManager
+    Purpose: Manages customer queues and database interactions for service centers
+    Attributes:
+      - db_path: Path to SQLite database
+      - allowed_centers: Valid service centers (MVP: single center)
+      - locks: Per-center threading locks for concurrency control
+    """
 
     def __init__(self, db_path):
+        """
+        Method: __init__
+        Purpose: Initialize queue manager with database connection
+        Params:
+          - db_path: Path to SQLite database file
+        """
         self.db_path = db_path
         self.allowed_centers = ["center1", "center2", "center3"]
         self.locks = {center: threading.Lock() for center in self.allowed_centers}
@@ -80,11 +94,28 @@ class QueueManager:
         conn = get_db_connection()
         cursor = conn.cursor()
 
-        # Find first unassigned waiting customer
+        # Check if this counter is already serving a customer
+        cursor.execute('''
+            SELECT ticket_number, name
+            FROM customers
+            WHERE assigned_counter = ?
+            AND center = ?
+            AND status = 'in_progress'
+            LIMIT 1
+        ''', (counter_name, center))
+        active_customer = cursor.fetchone()
+
+        if active_customer:
+            conn.close()
+            return {"error": f"Counter {counter_name} is already serving customer {active_customer['name']} with ticket {active_customer['ticket_number']}"}
+
+        # Only fetch customers who are waiting and not assigned to any counter
         cursor.execute('''
             SELECT id, ticket_number, name
             FROM customers
-            WHERE center = ? AND assigned_counter IS NULL AND status = 'waiting'
+            WHERE center = ?
+            AND status = 'waiting'
+            AND assigned_counter IS NULL
             ORDER BY checkin_time ASC
             LIMIT 1
         ''', (center,))
@@ -105,4 +136,30 @@ class QueueManager:
         cursor.close()
         conn.close()
 
-        return dict(customer)
+        return {"id": customer['id'], "ticket_number": customer['ticket_number'], "name": customer['name']}
+    
+    def check_current_customer(self, counter_name, center):
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        cursor.execute('''
+            SELECT ticket_number, name, status
+            FROM customers
+            WHERE assigned_counter = ?
+            AND center = ?
+            AND status = 'in_progress'
+            LIMIT 1
+        ''', (counter_name, center))
+        
+        customer = cursor.fetchone()
+        cursor.close()
+        conn.close()
+
+        if not customer:
+            return None
+
+        return {
+            "ticket_number": customer["ticket_number"],
+            "name": customer["name"],
+            "status": customer["status"]
+        }

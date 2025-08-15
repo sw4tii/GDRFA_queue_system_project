@@ -1,7 +1,14 @@
 from flask import Blueprint, request, jsonify
 
 def create_checkin_bp(queue_manager):
-    checkin_bp = Blueprint('checkin_bp', __name__)
+    """
+    Function: create_checkin_bp
+    Purpose: Create Blueprint for customer checkin API endpoints
+    Params:
+      - queue_manager: QueueManager instance for queue operations
+    Returns: Configured Blueprint instance
+    """
+    checkin_bp = Blueprint('checkin_bp', __name__)  # Create blueprint for checkin routes
 
     @checkin_bp.route('/<center>/checkin', methods=['POST'])
     def checkin(center):

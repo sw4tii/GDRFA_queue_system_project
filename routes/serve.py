@@ -1,7 +1,14 @@
 from flask import Blueprint, jsonify
 
 def create_serve_bp(queue_manager):
-    serve_bp = Blueprint('serve_bp', __name__)
+    """
+    Function: create_serve_bp
+    Purpose: Create Blueprint for customer serving completion endpoints
+    Params:
+      - queue_manager: QueueManager instance for queue operations
+    Returns: Configured Blueprint instance
+    """
+    serve_bp = Blueprint('serve_bp', __name__)  # Create blueprint for serving completion
 
     @serve_bp.route('/<center>/serve/<int:ticket>/<counter_name>', methods=['PATCH'])
     def serve_and_call_next(center, ticket, counter_name):
