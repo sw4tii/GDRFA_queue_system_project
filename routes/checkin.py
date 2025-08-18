@@ -32,7 +32,8 @@ def create_checkin_bp(queue_manager):
 
         return jsonify({
             "message": "Customer added successfully",
-            "ticket_number": ticket_number
+            "ticket_number": ticket_number,
+            "center": center
         }), 201
 
     return checkin_bp

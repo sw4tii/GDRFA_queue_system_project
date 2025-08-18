@@ -10,11 +10,12 @@ def create_queue_bp(queue_manager):
     """
     queue_bp = Blueprint('queue_bp', __name__)  # Create blueprint for queue visibility
 
-    @queue_bp.route('/api/<center>/queue', methods=['GET'])
+    @queue_bp.route('/<center>/queue', methods=['GET'])
     def get_queue(center):
         if not queue_manager.is_valid_center(center):
             return jsonify({"error": f"Invalid center: {center}"}), 400
-
-        return jsonify({"queue": queue_manager.get_queues()})
+        
+        queue = queue_manager.get_queues(center)
+        return jsonify({"center": center, "queue": queue}), 200
     
     return queue_bp

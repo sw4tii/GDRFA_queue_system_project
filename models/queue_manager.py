@@ -42,7 +42,6 @@ class QueueManager:
                 health_issues BOOLEAN NOT NULL,
                 checkin_time TEXT NOT NULL,
                 ticket_number INTEGER NOT NULL,
-                center TEXT NOT NULL,
                 assigned_counter TEXT,
                 status TEXT DEFAULT 'waiting'
             )
@@ -65,7 +64,7 @@ class QueueManager:
             checkin_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
             # Get max ticket number (safe inside the lock)
-            cursor.execute('SELECT MAX(ticket_number) FROM customers WHERE center = ?', (center,))
+            cursor.execute(f'SELECT MAX(ticket_number) FROM {table_name}')
             max_ticket = cursor.fetchone()[0]
             ticket_number = (max_ticket or 0) + 1
 
@@ -77,11 +76,11 @@ class QueueManager:
             cursor.execute(f'''
                 INSERT INTO {table_name} (
                     name, age, service, health_issues, checkin_time,
-                    ticket_number, center, assigned_counter, status
+                    ticket_number, assigned_counter, status
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ''', (name, age, service, health_issues, checkin_time,
-                  ticket_number, center, assigned_counter, 'waiting'))
+                  ticket_number, assigned_counter, 'waiting'))
 
             conn.commit()
             cursor.close()
@@ -111,10 +110,10 @@ class QueueManager:
 
         # Update status only if the customer is in progress
         cursor.execute(f'''
-            UPDATE {table_name}
+            UPDATE {table_name} 
             SET status = 'served'
-            WHERE ticket_number = ? AND center = ? AND status = 'in_progress'
-        ''', (ticket, center))
+            WHERE ticket_number = ? AND status = 'in_progress'
+        ''', (ticket,))
 
         conn.commit()
         cursor.close()
@@ -130,10 +129,9 @@ class QueueManager:
             SELECT ticket_number, name
             FROM {table_name}
             WHERE assigned_counter = ?
-            AND center = ?
             AND status = 'in_progress'
             LIMIT 1
-        ''', (counter_name, center))
+        ''', (counter_name,))
         active_customer = cursor.fetchone()
 
         if active_customer:
@@ -144,8 +142,7 @@ class QueueManager:
         cursor.execute(f'''
             SELECT id, ticket_number, name
             FROM {table_name}
-            WHERE center = ?
-            AND status = 'waiting'
+            WHERE status = 'waiting'
             AND assigned_counter IS NULL
             ORDER BY checkin_time ASC
             LIMIT 1
@@ -182,10 +179,9 @@ class QueueManager:
             SELECT ticket_number, name, status
             FROM {table_name}
             WHERE assigned_counter = ?
-            AND center = ?
             AND status = 'in_progress'
             LIMIT 1
-        ''', (counter_name, center))
+        ''', (counter_name,))
         
         customer = cursor.fetchone()
         cursor.close()
