@@ -2,14 +2,33 @@
 {% block title %}Queue{% endblock %}
 {% block content %}
 <h2>Current Queue</h2>
-<label>Select Center:
-    <select id="center-selector">
-        <option value="center1">Center 1</option>
-        <option value="center2">Center 2</option>
-        <option value="center3">Center 3</option>
-    </select>
-</label>
-<ul id="queue-list">
-    <!-- Queue items will be loaded here -->
+
+<form method="get" action="/queue">
+    <label>Select Center:
+        <select name="center" onchange="this.form.submit()">
+            <option value="center1" {% if center == 'center1' %}selected{% endif %}>Center 1</option>
+            <option value="center2" {% if center == 'center2' %}selected{% endif %}>Center 2</option>
+            <option value="center3" {% if center == 'center3' %}selected{% endif %}>Center 3</option>
+        </select>
+    </label>
+</form>
+
+<ul>
+    {% if queue %}
+        {% for p in queue %}
+            <li>
+                {% if loop.first %}
+                    <strong>Now Serving</strong> — {{ p.name }} • {{ p.service }}
+                    {% if p.health_issues %}(health issues){% endif %}
+                {% else %}
+                    <strong>#{{ p.ticket_number }}</strong> — {{ p.name }} • {{ p.service }}
+                    {% if p.health_issues %}(health issues){% endif %}
+                {% endif %}
+            </li>
+        {% endfor %}
+    {% else %}
+        <li>No one in the queue</li>
+    {% endif %}
 </ul>
+
 {% endblock %}

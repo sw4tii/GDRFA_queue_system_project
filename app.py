@@ -1,34 +1,32 @@
-from flask import Flask
+from flask import Flask, render_template
 from models.queue_manager import QueueManager
-from db.database import init_db
-
-# Import blueprints
 from routes.checkin import create_checkin_bp
 from routes.queue import create_queue_bp
 from routes.serve import create_serve_bp
-from routes.dashboard import create_dashboard_bp
-from routes.call_next import create_call_next_bp
-from routes.frontend_routes import frontend_bp  # Frontend pages
 
-# Initialize the Flask application
+# Initialize Flask app
 app = Flask(__name__)
 
-# Initialize the SQLite database
-init_db("queue.db")
-
-# Create a QueueManager instance with the DB
+# Initialize Queue Manager (with SQLite database)
 queue_manager = QueueManager("queue.db")
 
-# Register API blueprints (with /api prefix)
-app.register_blueprint(create_checkin_bp(queue_manager), url_prefix="/api")
-app.register_blueprint(create_queue_bp(queue_manager), url_prefix="/api")
-#app.register_blueprint(create_serve_bp(queue_manager), url_prefix="/api")
-#app.register_blueprint(create_call_next_bp(queue_manager), url_prefix="/api")
-app.register_blueprint(create_dashboard_bp(queue_manager), url_prefix="/api")
+# Register backend blueprints
+app.register_blueprint(create_checkin_bp(queue_manager))
+app.register_blueprint(create_queue_bp(queue_manager))
+app.register_blueprint(create_serve_bp(queue_manager))
 
-# Register frontend blueprint (no prefix needed)
-app.register_blueprint(frontend_bp)
+# Frontend routes (just render templates)
+@app.route("/")
+def home():
+    return render_template("index.html")
 
-# Start the Flask development server
-if __name__ == '__main__':
+@app.route("/checkin")
+def checkin_page():
+    return render_template("checkin.html")
+
+@app.route("/queue")
+def queue_page():
+    return render_template("queue.html")
+
+if __name__ == "__main__":
     app.run(debug=True)

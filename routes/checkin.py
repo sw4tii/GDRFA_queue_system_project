@@ -1,39 +1,27 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, render_template, request
+from models.queue_manager import QueueManager
 
-def create_checkin_bp(queue_manager):
-    """
-    Function: create_checkin_bp
-    Purpose: Create Blueprint for customer checkin API endpoints
-    Params:
-      - queue_manager: QueueManager instance for queue operations
-    Returns: Configured Blueprint instance
-    """
-    checkin_bp = Blueprint('checkin_bp', __name__)  # Create blueprint for checkin routes
+def create_checkin_bp(queue_manager: QueueManager):
+    checkin_bp = Blueprint("checkin", __name__)
 
-    @checkin_bp.route('/<center>/checkin', methods=['POST'])
-    def checkin(center):
-        # Validate center
-        if not queue_manager.is_valid_center(center):
-            return jsonify({"error": f"Invalid center: {center}"}), 400
+    @checkin_bp.route("/checkin", methods=["GET", "POST"])
+    def checkin():
+        if request.method == "POST":
+            name = request.form.get("name")
+            age = request.form.get("age")
+            service = request.form.get("service")
+            health_issues = bool(request.form.get("health_issues"))
+            center = request.form.get("center")
 
-        # Get JSON data
-        data = request.json
-        name = data.get("name")
-        age = data.get("age")
-        service = data.get("service")
-        health_issues = data.get("health_issues", False)
+            ticket_number = queue_manager.add_person(name, age, service, health_issues, center)
 
-        # Validate required fields
-        if not all([name, age, service]):
-            return jsonify({"error": "Missing required fields"}), 400
+            return render_template(
+                "checkin.html",
+                ticket_number=ticket_number,
+                name=name,
+                center=center
+            )
 
-        # Add customer to center queue
-        ticket_number = queue_manager.add_customer(name, age, service, health_issues, center)
-
-        return jsonify({
-            "message": "Customer added successfully",
-            "ticket_number": ticket_number,
-            "center": center
-        }), 201
+        return render_template("checkin.html")
 
     return checkin_bp

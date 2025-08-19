@@ -1,21 +1,13 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, render_template, request
+from models.queue_manager import QueueManager
 
-def create_queue_bp(queue_manager):
-    """
-    Function: create_queue_bp
-    Purpose: Create Blueprint for queue status monitoring endpoints
-    Params:
-      - queue_manager: QueueManager instance for queue operations
-    Returns: Configured Blueprint instance
-    """
-    queue_bp = Blueprint('queue_bp', __name__)  # Create blueprint for queue visibility
+def create_queue_bp(queue_manager: QueueManager):
+    queue_bp = Blueprint("queue", __name__)
 
-    @queue_bp.route('/<center>/queue', methods=['GET'])
-    def get_queue(center):
-        if not queue_manager.is_valid_center(center):
-            return jsonify({"error": f"Invalid center: {center}"}), 400
-        
-        queue = queue_manager.get_queues(center)
-        return jsonify({"center": center, "queue": queue}), 200
-    
+    @queue_bp.route("/queue", methods=["GET"])
+    def queue():
+        center = request.args.get("center", "center1")
+        queue_data = queue_manager.get_queues(center)
+        return render_template("queue.html", queue=queue_data, center=center)
+
     return queue_bp

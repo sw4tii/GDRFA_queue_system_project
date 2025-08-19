@@ -1,78 +1,76 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const form = document.getElementById("checkin-form");
-    if (form) {
-        form.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const formData = new FormData(form);
-            const data = {
-                name: formData.get("name"),
-                age: Number(formData.get("age")),
-                service: formData.get("service"),
-                health_issues: formData.get("health_issues") === "on",
-                center: formData.get("center")
-            };
+  const form = document.getElementById("checkin-form");
+  const ticketInfo = document.getElementById("ticket-info");
+  const queueList = document.getElementById("queue-list");
+  const centerSelector = document.getElementById("center-selector");
 
-            const res = await fetch(`/api/${data.center}/checkin`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(data)
-            });
+  // Handle check-in form submit
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
 
-            const result = await res.json();
-            document.getElementById("ticket-info").textContent =
-                res.ok ? `🎟️ Ticket Number: ${result.ticket_number}` : `❌ Error: ${result.error}`;
-        });
-    }
+      const formData = new FormData(form);
+      const body = {};
+      formData.forEach((v, k) => {
+        body[k] = v;
+      });
+      body.health_issues = formData.has("health_issues");
 
-    const centerSelector = document.getElementById("center-selector");
-    if (centerSelector) {
-        centerSelector.addEventListener("change", loadQueue);
-        loadQueue(); // initial load
-    }
-});
+      const res = await fetch(`/api/${body.center}/checkin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
 
-async function loadQueue() {
-    const center = document.getElementById("center-selector").value;
+      const data = await res.json();
+      if (res.ok) {
+        ticketInfo.innerHTML = `<p>✅ Checked in successfully! Your ticket number is <strong>#${data.ticket_number}</strong>.</p>`;
+        form.reset();
+      } else {
+        ticketInfo.innerHTML = `<p style="color:red;">❌ ${data.error || "Error occurred"}</p>`;
+      }
+    });
+  }
+
+  // Load queue dynamically
+  async function loadQueue() {
+    if (!queueList || !centerSelector) return;
+    const center = centerSelector.value;
+
     const res = await fetch(`/api/${center}/queue`);
-    const data = await res.json();
+    const arr = await res.json();
 
-    const list = document.getElementById("queue-list");
-    list.innerHTML = "";
+    queueList.innerHTML = "";
 
-    if (data.queue && data.queue.length > 0) {
-        data.queue.forEach(person => {
-            const item = document.createElement("li");
-            item.innerHTML = `
-                <strong>${person.name}</strong> — ${person.service}
-                <button onclick="serveCustomer(${person.ticket}, '${center}')">✅ Serve</button>
-            `;
-            list.appendChild(item);
-        });
-    } else {
-        list.innerHTML = "<li>No customers in queue.</li>";
-    }
-}
+    arr.forEach((p) => {
+      const li = document.createElement("li");
+      li.className = "queue-item";
+      const health = p.health_issues ? " (health)" : "";
+      li.innerHTML = `
+        <strong>#${p.ticket_number}</strong> — ${p.name} • ${p.service}${health}
+        <button class="serve-btn" data-ticket="${p.ticket_number}">✅ Serve</button>
+      `;
+      queueList.appendChild(li);
+    });
 
-async function serveCustomer(ticket, center) {
-    const res = await fetch(`/api/${center}/serve/${ticket}`, { method: "PATCH" });
-    const data = await res.json();
-    alert(data.message);
+    // Attach serve button logic
+    document.querySelectorAll(".serve-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const ticket = btn.getAttribute("data-ticket");
+        const res2 = await fetch(`/api/${center}/serve/${ticket}`, { method: "PATCH" });
+        const j2 = await res2.json();
+        if (!res2.ok) {
+          alert(j2.error || "Failed to serve");
+        }
+        await loadQueue();
+      });
+    });
+  }
+
+  // Auto-refresh queue
+  if (centerSelector) {
+    centerSelector.addEventListener("change", loadQueue);
     loadQueue();
-}
-
-function toggleLanguage() {
-    const arabic = document.getElementById("arabic-welcome");
-    if (arabic.style.display === "none") {
-        arabic.style.display = "block";
-        speakArabic("مرحبًا بك في نظام قائمة الانتظار الذكي");
-    } else {
-        arabic.style.display = "none";
-    }
-}
-
-function speakArabic(text) {
-    const synth = window.speechSynthesis;
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'ar-SA';
-    synth.speak(utter);
-}
+    setInterval(loadQueue, 5000);
+  }
+});
