@@ -1,36 +1,44 @@
 {% extends 'base.html' %}
-{% block title %}Check-In{% endblock %}
+{% block title %}Customer Check-In{% endblock %}
+
 {% block content %}
 <h2>Customer Check-In</h2>
+<p>Please complete the form below to check in. All required fields are marked with an asterisk (*).</p>
 
 {% if ticket_number %}
-    <p>✅ Successfully checked in {{ name }} at {{ center }}.</p>
-    <p>Your ticket number is: <strong>#{{ ticket_number }}</strong></p>
-    <a href="{{ url_for('queue.queue') }}">View Queue</a>
+    <div style="padding: 15px; border: 1px solid #4CAF50; border-radius: 8px; background-color: #e8f5e9;">
+        <p>✅ <strong>{{ name }}</strong>, you have successfully checked in at <strong>{{ center }}</strong>.</p>
+        <p>Your ticket number is: <strong>#{{ ticket_number }}</strong></p>
+        <p><a href="{{ url_for('queue.queue') }}">Click here to view the current queue</a></p>
+    </div>
 {% else %}
-<form method="POST" action="/checkin">
-    <label>Name: <input type="text" name="name" required></label><br>
-    <label>Age: <input type="number" name="age" required></label><br>
-    <label>Service:
-        <select name="service">
-            <option value="License Renewal">License Renewal</option>
-            <option value="ID Card">ID Card</option>
-            <option value="Visa Services">Visa Services</option>
-        </select>
-    </label><br>
+<form method="POST" action="/checkin" style="max-width: 500px;">
+    <label for="name">Full Name*: </label>
+    <input type="text" id="name" name="name" placeholder="Enter your full name" required><br><br>
+
+    <label for="age">Age*: </label>
+    <input type="number" id="age" name="age" placeholder="Enter your age" required><br><br>
+
+    <label for="service">Service Required*: </label>
+    <select id="service" name="service" required>
+        <option value="License Renewal">License Renewal</option>
+        <option value="ID Card">ID Card</option>
+        <option value="Visa Services">Visa Services</option>
+    </select><br><br>
+
     <label>
         Any health issues?
-        <input type="checkbox" name="health_issues">
-    </label><br>
-    <label>
-        Center:
-        <select name="center">
-            <option value="center1">Center 1</option>
-            <option value="center2">Center 2</option>
-            <option value="center3">Center 3</option>
-        </select>
-    </label><br><br>
-    <button type="submit">Check In</button>
+        <input type="checkbox" name="health_issues"> 
+    </label></br>
+    
+    <label for="center">Select Center*: </label>
+    <select id="center" name="center" required>
+        <option value="center1">Center 1</option>
+        <option value="center2">Center 2</option>
+        <option value="center3">Center 3</option>
+    </select><br><br>
+
+    <button type="submit">Submit Check-In</button>
 </form>
 {% endif %}
 
