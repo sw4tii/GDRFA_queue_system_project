@@ -1,32 +1,72 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="{{ g.language }}" dir="{{ 'rtl' if g.language == 'ar' else 'ltr' }}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Queue System{% endblock %}</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ _('Smart Queue System') }}{% endblock %} - GDRFA</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet">
-</head>
-<body>
-    <header>
-        <div class="logo-container">
-            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo">
-            <h1>Proactive Queue System</h1>
-        </div>
-        <nav>
-            <a href="/">Home</a>
-            <a href="/checkin">Check-In</a>
-            <a href="/queue">Queue</a>
-        </nav>
-    </header>
     
+    <!-- Conditionally include RTL stylesheet -->
+    {% if g.language == 'ar' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/rtl.css') }}">
+    {% endif %}
+    {% block head %}{% endblock %}
+</head>
+<body class="d-flex flex-column h-100">
 
-    <main>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('home') }}">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="{{ _('GDRFA Logo') }}" height="50" class="d-inline-block align-text-top me-2">
+                {{ _('Proactive Queue System') }}
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="{{ _('Toggle navigation') }}">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}">{{ _('Home') }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('checkin.checkin') }}">{{ _('Check In') }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('queue.queue') }}">{{ _('Admin Control') }}</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="languageDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-translate" viewBox="0 0 16 16"><path d="M4.545 6.714 4.11 8H3l1.862-5h1.284L8 8H6.833l-.435-1.286H4.545zm1.634-.736L5.5 3.956h-.049l-.679 2.022H6.18z"/><path d="M0 2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-3H2a2 2 0 0 1-2-2V2zm2-1a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H2zm7.138 9.995c.193.301.402.583.63.846-.748.575-1.673 1.001-2.768 1.292.178.217.451.635.555.867 1.125-.359 2.08-.844 2.886-1.494.777.665 1.739 1.165 2.833 1.482.105-.23.372-.648.563-.847a1.868 1.868 0 0 0-.252-.35c.196-.243.355-.5.47-.776.287.348.609.653.94.918a7.068 7.068 0 0 0-.412-1.162c.227-.252.436-.518.608-.795.14-.23.246-.46.326-.688.118.35.253.68.413.992.19-.285.357-.59.504-.923.096-.218.182-.444.256-.672a3.99 3.99 0 0 0-.272-.519c.191-.227.36-.48.505-.754.147-.276.27-.566.369-.867.123.395.26.78.41 1.154.19-.33.355-.68.494-1.055.13-.358.238-.734.317-1.129a11.833 11.833 0 0 0-.28-1.19c.24-.31.45-.64.62-.99.14-.29.25-.59.32-.9.12-.5.19-.98.24-1.45h-1.19c-.05.47-.12.94-.21 1.4-.09.47-.21.92-.36 1.36-.15.44-.33.87-.53 1.28-.2.41-.43.8-.69 1.15-.26.35-.55.68-.86.96-.31.28-.65.54-1.02.77-.37.23-.77.43-1.2.6-.43.17-.88.3-1.36.39-.48.09-.98.14-1.5.15-.52.01-1.04-.02-1.55-.08-.5-.06-1-.18-1.48-.34-.48-.16-.93-.38-1.35-.66-.42-.28-.8-.6-1.14-.97-.34-.37-.65-.78-.91-1.23-.26-.45-.48-.93-.66-1.43-.18-.5-.33-1.01-.43-1.54-.1-.53-.15-1.07-.16-1.61H0v1h.943a9.618 9.618 0 0 1 .152 1.55c.07.52.18.99.32 1.41.14.42.32.8.52 1.15.2.35.43.67.69.96.26.29.55.55.86.78.31.23.65.44 1.02.61.37.17.77.32 1.2.45.43.13.88.23 1.36.3.48.07.99.1 1.5.1.52 0 1.04-.04 1.55-.12z"/></svg>
+                            <span class="d-none d-lg-inline ms-1">{{ g.language.upper() }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="languageDropdown">
+                            <li><a class="dropdown-item {% if g.language == 'en' %}active{% endif %}" href="{{ url_for('set_language', language='en') }}">English</a></li>
+                            <li><a class="dropdown-item {% if g.language == 'ar' %}active{% endif %}" href="{{ url_for('set_language', language='ar') }}">العربية</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-shrink-0">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="container mt-3">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
         {% block content %}{% endblock %}
     </main>
 
-    <footer>
-        <p>&copy; {{ 2025 }} Queue System | Designed by GDRFA</p>
+    <footer class="footer mt-auto py-3 bg-light">
+        <div class="container text-center">
+            <span class="text-muted">{{ _('© 2025 General Directorate of Residency and Foreigners Affairs - Dubai') }}</span>
+        </div>
     </footer>
+
+    <!-- Bootstrap JS Bundle (for dropdowns and other components) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

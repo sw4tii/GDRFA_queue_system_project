@@ -1,45 +1,118 @@
 {% extends 'base.html' %}
-{% block title %}Customer Check-In{% endblock %}
+{% block title %}{{ _('Check In') }}{% endblock %}
 
 {% block content %}
-<h2>Customer Check-In</h2>
-<p>Please complete the form below to check in. All required fields are marked with an asterisk (*).</p>
-
-{% if ticket_number %}
-    <div style="padding: 15px; border: 1px solid #4CAF50; border-radius: 8px; background-color: #e8f5e9;">
-        <p>✅ <strong>{{ name }}</strong>, you have successfully checked in at <strong>{{ center }}</strong>.</p>
-        <p>Your ticket number is: <strong>#{{ ticket_number }}</strong></p>
-        <p><a href="{{ url_for('queue.queue') }}">Click here to view the current queue</a></p>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="mb-0">{{ _('Check In for a Service') }}</h2>
+                </div>
+                <div class="card-body">
+                    {% if error %}
+                        <div class="alert alert-danger">{{ error }}</div>
+                    {% endif %}
+                    <form action="{{ url_for('checkin.checkin') }}" method="post" id="checkin-form">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">{{ _('Full Name') }}</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ prefill.name or '' }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="age" class="form-label">{{ _('Age') }}</label>
+                            <input type="number" class="form-control" id="age" name="age" value="{{ prefill.age or '' }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="service" class="form-label">{{ _('Select Service') }}</label>
+                            <select class="form-select" id="service" name="service" required>
+                                <option selected disabled value="">{{ _('Choose a service...') }}</option>
+                                {% for service in services %}
+                                <option value="{{ service }}" {% if prefill.service == service %}selected{% endif %}>{{ _(service) }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="center" class="form-label">{{ _('Select Center') }}</label>
+                            <select class="form-select" id="center" name="center" required disabled>
+                                <option selected disabled value="">{{ _('Select a service first') }}</option>
+                            </select>
+                        </div>
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="health_issues" name="health_issues" value="true">
+                            <label class="form-check-label" for="health_issues">
+                                {{ _('I have special health considerations (e.g., elderly, person of determination).') }}
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 btn-lg">{{ _('Get My Appointment') }}</button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
-{% else %}
-<form method="POST" action="/checkin" style="max-width: 500px;">
-    <label for="name">Full Name*: </label>
-    <input type="text" id="name" name="name" placeholder="Enter your full name" required><br><br>
+</div>
 
-    <label for="age">Age*: </label>
-    <input type="number" id="age" name="age" placeholder="Enter your age" required><br><br>
+<div id="js-translations" class="d-none"
+    data-loading="{{ _('Loading centers...') }}"
+    data-choose-center="{{ _('Choose a center...') }}"
+    data-no-centers="{{ _('No centers available for this service') }}"
+    data-error-loading="{{ _('Could not load centers') }}"
+    data-select-service="{{ _('Select a service first') }}">
+</div>
 
-    <label for="service">Service Required*: </label>
-    <select id="service" name="service" required>
-        <option value="License Renewal">License Renewal</option>
-        <option value="ID Card">ID Card</option>
-        <option value="Visa Services">Visa Services</option>
-    </select><br><br>
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const serviceSelect = document.getElementById('service');
+    const centerSelect = document.getElementById('center');
+    const translations = document.getElementById('js-translations').dataset;
+    const checkinForm = document.getElementById('checkin-form');
 
-    <label>
-        Any health issues?
-        <input type="checkbox" name="health_issues"> 
-    </label></br>
-    
-    <label for="center">Select Center*: </label>
-    <select id="center" name="center" required>
-        <option value="center1">Center 1</option>
-        <option value="center2">Center 2</option>
-        <option value="center3">Center 3</option>
-    </select><br><br>
+    const prefillName = "{{ prefill.name or '' }}";
+    const prefillAge = "{{ prefill.age or '' }}";
+    const prefillService = "{{ prefill.service or '' }}";
+    const prefillCenter = "{{ prefill.center or '' }}";
 
-    <button type="submit">Submit Check-In</button>
-</form>
-{% endif %}
+    serviceSelect.addEventListener('change', function () {
+        const selectedService = this.value;
+        centerSelect.disabled = true;
+        centerSelect.innerHTML = `<option>${translations.loading}</option>`;
 
+        if (!selectedService) {
+            centerSelect.innerHTML = `<option selected disabled value="">${translations.selectService}</option>`;
+            return;
+        }
+
+        fetch(`{{ url_for('checkin.get_centers') }}?service=${encodeURIComponent(selectedService)}`)
+            .then(response => response.json())
+            .then(data => {
+                centerSelect.innerHTML = `<option selected disabled value="">${translations.chooseCenter}</option>`;
+                if (Object.keys(data).length === 0) {
+                    centerSelect.innerHTML = `<option selected disabled value="">${translations.noCenters}</option>`;
+                } else {
+                    for (const [value, displayName] of Object.entries(data)) {
+                        const option = document.createElement('option');
+                        option.value = value;
+                        option.textContent = displayName;
+                        if (value === prefillCenter) {
+                            option.selected = true;
+                        }
+                        centerSelect.appendChild(option);
+                    }
+                    centerSelect.disabled = false;
+
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching centers:', error);
+                centerSelect.innerHTML = `<option selected disabled value="">${translations.errorLoading}</option>`;
+            });
+    });
+
+    // If a service is pre-selected on page load, trigger the change event to load centers.
+    if (serviceSelect.value) {
+        serviceSelect.dispatchEvent(new Event('change'));
+    }
+});
+</script>
+{% endblock %}
 {% endblock %}

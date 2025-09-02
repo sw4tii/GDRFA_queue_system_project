@@ -1,0 +1,239 @@
+# English translations for PROJECT.
+# Copyright (C) 2025 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2025.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2025-08-26 21:39+0400\n"
+"PO-Revision-Date: 2025-08-26 21:18+0400\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: en <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: models/queue_manager.py:34
+msgid "Al Barsha"
+msgstr ""
+
+#: models/queue_manager.py:35
+msgid "Amer Center - Al Twar"
+msgstr ""
+
+#: models/queue_manager.py:36
+msgid "Airport T3"
+msgstr ""
+
+#: models/queue_manager.py:37
+msgid "Dubai Festival City"
+msgstr ""
+
+#: models/queue_manager.py:38
+msgid "Al Twar 2"
+msgstr ""
+
+#: routes/call_next.py:17
+#, python-format
+msgid "Invalid center: %(center)s"
+msgstr ""
+
+#: routes/call_next.py:26
+#, python-format
+msgid ""
+"Counter %(counter)s is already serving customer %(name)s with ticket "
+"%(ticket)s"
+msgstr ""
+
+#: routes/call_next.py:36
+msgid "No waiting customers"
+msgstr ""
+
+#: routes/call_next.py:45
+#, python-format
+msgid "Customer %(name)s with ticket %(ticket)s called to counter %(counter)s"
+msgstr ""
+
+#: routes/checkin.py:21
+msgid "All fields are required."
+msgstr ""
+
+#: routes/checkin.py:28
+msgid "Invalid center for the selected service."
+msgstr ""
+
+#: routes/checkin.py:48
+msgid "Service parameter is required"
+msgstr ""
+
+#: routes/dashboard.py:11 routes/dashboard.py:26 routes/dashboard.py:42
+#, python-format
+msgid "Invalid center %(center)s"
+msgstr ""
+
+#: routes/dashboard.py:30
+#, python-format
+msgid "No customer is currently being served at %(counter_name)s"
+msgstr ""
+
+#: routes/dashboard.py:50
+#, python-format
+msgid "Invalid ticket number format: '%(ticket_str)s'"
+msgstr ""
+
+#: routes/dashboard.py:61
+#, python-format
+msgid "Customer %(ticket)s served. No more waiting customers at %(counter)s."
+msgstr ""
+
+#: routes/dashboard.py:67
+#, python-format
+msgid ""
+"Customer %(served_ticket)s served. Next: %(next_name)s (ticket "
+"%(next_ticket)s) called to %(counter)s."
+msgstr ""
+
+#: routes/queue.py:17
+#, python-format
+msgid "Center '%(center)s' does not exist. Showing queue for %(fallback)s."
+msgstr ""
+
+#: routes/serve.py:28
+#, python-format
+msgid "Ticket %(ticket)s was served successfully."
+msgstr ""
+
+#: routes/serve.py:30
+#, python-format
+msgid ""
+"Could not serve ticket %(ticket)s. It may have already been served or "
+"does not exist."
+msgstr ""
+
+#: routes/serve.py:33
+msgid "An error occurred while trying to serve the ticket."
+msgstr ""
+
+#: routes/status.py:16
+msgid "Please provide both a ticket number and a center."
+msgstr ""
+
+#: routes/status.py:26
+#, python-format
+msgid ""
+"Invalid ticket number format: '%(ticket)s'. Please use a valid number or "
+"format like A-123."
+msgstr ""
+
+#: routes/status.py:32
+#, python-format
+msgid "Ticket '%(ticket)s' not found for today at %(center_name)s."
+msgstr ""
+
+#: routes/status.py:58
+msgid "Being served"
+msgstr ""
+
+#: routes/status.py:60
+msgid "Served"
+msgstr ""
+
+#: routes/status.py:62
+msgid "Status Unavailable"
+msgstr ""
+
+#: routes/status.py:77
+msgid "An unexpected error occurred while retrieving the queue status."
+msgstr ""
+
+#: templates/base.html:6
+msgid "Smart Queue System"
+msgstr ""
+
+#: templates/base.html:23
+msgid "GDRFA Logo"
+msgstr ""
+
+#: templates/base.html:24
+msgid "Proactive Queue System"
+msgstr ""
+
+#: templates/base.html:26
+msgid "Toggle navigation"
+msgstr ""
+
+#: templates/base.html:31
+msgid "Home"
+msgstr ""
+
+#: templates/base.html:32 templates/checkin.html:2
+msgid "Check In"
+msgstr ""
+
+#: templates/base.html:33
+msgid "Admin Control"
+msgstr ""
+
+#: templates/base.html:64
+msgid "© 2025 General Directorate of Residency and Foreigners Affairs - Dubai"
+msgstr ""
+
+#: templates/checkin.html:10
+msgid "Check In for a Service"
+msgstr ""
+
+#: templates/checkin.html:18
+msgid "Full Name"
+msgstr ""
+
+#: templates/checkin.html:22
+msgid "Age"
+msgstr ""
+
+#: templates/checkin.html:26
+msgid "Select Service"
+msgstr ""
+
+#: templates/checkin.html:28
+msgid "Choose a service..."
+msgstr ""
+
+#: templates/checkin.html:35
+msgid "Select Center"
+msgstr ""
+
+#: templates/checkin.html:37 templates/checkin.html:59
+msgid "Select a service first"
+msgstr ""
+
+#: templates/checkin.html:43
+msgid ""
+"I have special health considerations (e.g., elderly, person of "
+"determination)."
+msgstr ""
+
+#: templates/checkin.html:46
+msgid "Get My Appointment"
+msgstr ""
+
+#: templates/checkin.html:55
+msgid "Loading centers..."
+msgstr ""
+
+#: templates/checkin.html:56
+msgid "Choose a center..."
+msgstr ""
+
+#: templates/checkin.html:57
+msgid "No centers available for this service"
+msgstr ""
+
+#: templates/checkin.html:58
+msgid "Could not load centers"
+msgstr ""
+

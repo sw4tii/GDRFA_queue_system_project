@@ -1,35 +1,39 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, request, redirect, url_for, flash
+from flask_babel import gettext as _
 
 def create_serve_bp(queue_manager):
     """
-    Function: create_serve_bp
-    Purpose: Create Blueprint for customer serving completion endpoints
-    Params:
-      - queue_manager: QueueManager instance for queue operations
-    Returns: Configured Blueprint instance
+    Factory function for the serve blueprint.
     """
-    serve_bp = Blueprint('serve_bp', __name__)  # Create blueprint for serving completion
+    serve_bp = Blueprint('serve', __name__)
 
-    @serve_bp.route('/<center>/serve/<int:ticket>/<counter_name>', methods=['PATCH'])
-    def serve_and_call_next(center, ticket, counter_name):
-        if not queue_manager.is_valid_center(center):
-            return jsonify({"error": f"Invalid center: {center}"}), 400
+    @serve_bp.route('/serve', methods=['POST'])
+    
+    def serve():
+        """
+        This route handles the 'Serve' button submission from the queue page.
+        It marks the person as 'served' and removes them from the waiting queue.
+        """
+        ticket_number = request.form.get('ticket_number')
+        center = request.form.get('center')
 
-        # 1️⃣ Mark the current customer as served
-        queue_manager.mark_customer_as_served(ticket, center)
+        
+        if ticket_number and center:
+            try:
+                ticket_num_int = int(ticket_number)
+                # This calls the method in QueueManager to serve a waiting customer.
+                success = queue_manager.serve_from_queue(center, ticket_num_int)
+                formatted_ticket = f"A-{ticket_num_int:03d}"
+                if success:
+                   flash(_("Ticket %(ticket)s was served successfully.", ticket=formatted_ticket), "success")
+                else:
+                    flash(_("Could not serve ticket %(ticket)s. It may have already been served or does not exist.", ticket=formatted_ticket), "warning")
+            except Exception as e:
+                print(f"Error serving ticket {ticket_number}: {e}")
+                flash(_("An error occurred while trying to serve the ticket."), "error")
 
-        # 2️⃣ Call the next customer for the same counter
-        next_customer = queue_manager.call_next_customer(counter_name, center)
-
-        if not next_customer:
-            return jsonify({
-                "message": f"Customer with ticket {ticket} served. No more waiting customers."
-            }), 200
-
-        return jsonify({
-            "message": f"Customer with ticket {ticket} served. Next: {next_customer['name']} "
-                       f"with ticket {next_customer['ticket_number']} called to counter {counter_name}.",
-            "next_customer": next_customer
-        }), 200
+        # Redirect back to the queue page for the same center to see the update.
+        return redirect(url_for('queue.queue', center=center))
 
     return serve_bp
+
